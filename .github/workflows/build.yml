@@ -17,6 +17,14 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - name: Validasi arsip proyek
+        run: |
+          test -s SonivaApp.zip
+          if ! unzip -tq SonivaApp.zip; then
+            echo "SonivaApp.zip bukan arsip ZIP yang valid." >&2
+            exit 1
+          fi
+
       - name: Ekstrak proyek
         run: unzip -q SonivaApp.zip
 
