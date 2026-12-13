@@ -17,8 +17,16 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - name: Validasi arsip proyek
+        run: |
+          test -s SonivaApp.zip
+          if ! unzip -tq SonivaApp.zip; then
+            echo "SonivaApp.zip bukan arsip ZIP yang valid." >&2
+            exit 1
+          fi
+
       - name: Ekstrak proyek
-        run: unzip -q SonivaApp.zip
+        run: unzip -oq SonivaApp.zip
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -47,7 +55,7 @@ jobs:
           RYTHIM_APP_NAME: Soniva
         run: |
           chmod +x gradlew
-          ./gradlew --console=plain :app:assembleFossDebug -x lint --stacktrace
+          ./gradlew --console=plain :app:testFossDebugUnitTest :app:assembleFossDebug -x lint --stacktrace
 
       - name: Unggah APK
         uses: actions/upload-artifact@v4
