@@ -26,7 +26,7 @@ jobs:
           fi
 
       - name: Ekstrak proyek
-        run: unzip -q SonivaApp.zip
+        run: unzip -oq SonivaApp.zip
 
       - uses: gradle/actions/setup-gradle@v4
         with:
