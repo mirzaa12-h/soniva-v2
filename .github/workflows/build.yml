@@ -55,7 +55,7 @@ jobs:
           RYTHIM_APP_NAME: Soniva
         run: |
           chmod +x gradlew
-          ./gradlew --console=plain :app:assembleFossDebug -x lint --stacktrace
+          ./gradlew --console=plain :app:testFossDebugUnitTest :app:assembleFossDebug -x lint --stacktrace
 
       - name: Unggah APK
         uses: actions/upload-artifact@v4
