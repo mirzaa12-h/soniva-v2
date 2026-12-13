@@ -208,6 +208,7 @@ import com.valentinilk.shimmer.LocalShimmerTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -856,21 +857,21 @@ class MainActivity : ComponentActivity() {
                 // Navigation tracking
                 LaunchedEffect(navBackStackEntry) {
                     if (inSearchScreen) {
-                        val searchQuery =
-                            withContext(Dispatchers.IO) {
-                                val rawQuery = navBackStackEntry?.arguments?.getString("query") ?: return@withContext
+                        val rawQuery = navBackStackEntry?.arguments?.getString("query")
+                        if (rawQuery != null) {
+                            val searchQuery =
                                 try {
                                     URLDecoder.decode(rawQuery, "UTF-8")
                                 } catch (e: IllegalArgumentException) {
                                     rawQuery
                                 }
-                            }
-                        onQueryChange(
-                            TextFieldValue(
-                                searchQuery,
-                                TextRange(searchQuery.length),
-                            ),
-                        )
+                            onQueryChange(
+                                TextFieldValue(
+                                    searchQuery,
+                                    TextRange(searchQuery.length),
+                                ),
+                            )
+                        }
                     } else if (navigationItems.fastAny { it.route == navBackStackEntry?.destination?.route }) {
                         onQueryChange(TextFieldValue())
                     }
@@ -958,7 +959,7 @@ class MainActivity : ComponentActivity() {
                         initialLaunchIntent = null
                     }
 
-                    for (newIntent in pendingIntents.events) {
+                    pendingIntents.events.collect { newIntent ->
                         handleWidgetTargetIntent(newIntent, navController)
                         handleRecognitionIntent(newIntent, navController)
                         handleDeepLinkIntent(newIntent, navController)
